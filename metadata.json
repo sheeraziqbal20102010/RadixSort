@@ -1,0 +1,5 @@
+{
+  "name": "Radix Visualizer",
+  "description": "An interactive application to visualize the Radix Sort algorithm step-by-step.",
+  "requestFramePermissions": []
+}

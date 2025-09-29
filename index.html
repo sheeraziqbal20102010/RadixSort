@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radix Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #03dac6;
+            --primary-variant-color: #3700b3;
+            --secondary-color: #bb86fc;
+            --highlight-color: #f8b400;
+            --text-color: #e0e0e0;
+            --text-color-secondary: #a0a0a0;
+            --border-color: #333;
+            --font-sans: 'Source Sans 3', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .complexity-info {
+            font-family: var(--font-mono);
+            color: var(--text-color-secondary);
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .controls-container {
+            background-color: var(--surface-color);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .control-group label {
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 150px;
+            height: 8px;
+            background: #444;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-color);
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid var(--surface-color);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-color);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        button {
+            font-family: var(--font-sans);
+            font-weight: 700;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            background-color: #333;
+            color: var(--text-color);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: #444;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .primary-btn {
+            background-color: var(--primary-variant-color);
+            color: white;
+        }
+        .primary-btn:hover:not(:disabled) {
+             background-color: #4a15d1;
+        }
+
+        #explanation-box {
+            background-color: var(--surface-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+        }
+
+        #visualization-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 4px;
+            min-height: 200px;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: var(--surface-color);
+        }
+
+        .bar {
+            width: 30px;
+            background-color: var(--secondary-color);
+            color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .bar.highlight {
+            background-color: var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+
+        .bar.faded {
+            opacity: 0.3;
+        }
+
+        .digit-highlight {
+            color: var(--highlight-color);
+            font-weight: 900;
+        }
+
+        #buckets-area {
+            margin-top: 1rem;
+        }
+
+        #buckets-area h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--text-color-secondary);
+        }
+
+        #buckets-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+        }
+
+        .bucket {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column-reverse; /* To stack from bottom */
+            align-items: center;
+            padding: 8px 4px;
+            gap: 4px;
+        }
+
+        .bucket::before {
+            content: attr(data-label);
+            font-weight: bold;
+            font-family: var(--font-mono);
+            color: var(--text-color-secondary);
+            width: 100%;
+            text-align: center;
+            margin-bottom: auto; /* Pushes label to the top */
+            padding-top: 4px;
+        }
+
+        .bucket-item {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            width: 100%;
+            text-align: center;
+            padding: 4px 0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: opacity 0.3s ease;
+        }
+
+        .stepper-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>Radix Visualizer</h1>
+            <div class="complexity-info">
+                <span>Time: O(d * (n + b))</span>
+                <span>Space: O(n + b)</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="controls-container">
+                <div class="control-group">
+                    <label for="array-size">Array Size: <span id="array-size-value">10</span></label>
+                    <input type="range" id="array-size" min="5" max="30" value="10" aria-label="Array Size">
+                </div>
+                <div class="control-group">
+                    <label for="max-digits">Max Digits: <span id="max-digits-value">3</span></label>
+                    <input type="range" id="max-digits" min="2" max="4" value="3" aria-label="Maximum Digits">
+                </div>
+                <button id="generate-btn" class="primary-btn">Generate New Array</button>
+            </div>
+
+            <div id="explanation-box">
+                <p id="explanation-text">Welcome! Generate an array to begin.</p>
+            </div>
+
+            <div id="visualization-area" aria-live="polite"></div>
+
+            <div id="buckets-area" aria-live="polite">
+                <h2>Buckets</h2>
+                <div id="buckets-container"></div>
+            </div>
+
+            <div class="stepper-controls">
+                <button id="backward-btn" disabled>Backward</button>
+                <button id="forward-btn" disabled>Forward</button>
+                 <button id="reset-btn">Reset</button>
+            </div>
+        </main>
+    </div>
+    <script type="module">
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+*/
+// --- DOM Element Refs ---
+const arraySizeSlider = document.getElementById('array-size') as HTMLInputElement;
+const arraySizeValue = document.getElementById('array-size-value') as HTMLSpanElement;
+const maxDigitsSlider = document.getElementById('max-digits') as HTMLInputElement;
+const maxDigitsValue = document.getElementById('max-digits-value') as HTMLSpanElement;
+const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
+const forwardBtn = document.getElementById('forward-btn') as HTMLButtonElement;
+const backwardBtn = document.getElementById('backward-btn') as HTMLButtonElement;
+const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
+const explanationText = document.getElementById('explanation-text') as HTMLParagraphElement;
+const visualizationArea = document.getElementById('visualization-area') as HTMLDivElement;
+const bucketsContainer = document.getElementById('buckets-container') as HTMLDivElement;
+
+// --- State ---
+interface SortStep {
+    array: number[];
+    buckets: number[][];
+    explanation: string;
+    pass: number; // The current digit pass (0 for ones, 1 for tens, etc.)
+    distributingIndex: number; // Index in array being distributed
+    collectingBucket: number; // Index of bucket being collected
+}
+
+// FIX: Renamed `history` to `sortHistory` to avoid conflict with the browser's `window.history` object.
+let sortHistory: SortStep[] = [];
+let currentStateIndex = -1;
+let initialArray: number[] = [];
+
+// --- Logic ---
+
+/**
+ * Generates a random array based on slider values.
+ */
+function generateNewArray() {
+    const size = parseInt(arraySizeSlider.value, 10);
+    const maxDigits = parseInt(maxDigitsSlider.value, 10);
+    const maxVal = Math.pow(10, maxDigits) - 1;
+    const minVal = maxDigits > 1 ? Math.pow(10, maxDigits - 1) : 0;
+
+    initialArray = Array.from({ length: size }, () =>
+        Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal
+    );
+    
+    precalculateSortHistory();
+    currentStateIndex = 0;
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    renderState(sortHistory[currentStateIndex]);
+    updateButtonStates();
+}
+
+
+/**
+ * Pre-calculates the entire Radix Sort process and stores each step.
+ */
+function precalculateSortHistory() {
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    sortHistory = [];
+    let currentArray = [...initialArray];
+    const maxDigits = Math.max(...currentArray).toString().length;
+
+    // Initial state
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    sortHistory.push({
+        array: [...currentArray],
+        buckets: Array.from({ length: 10 }, () => []),
+        explanation: 'Initial unsorted array.',
+        pass: -1,
+        distributingIndex: -1,
+        collectingBucket: -1
+    });
+
+    for (let d = 0; d < maxDigits; d++) {
+        // --- Distribution Phase ---
+        const buckets: number[][] = Array.from({ length: 10 }, () => []);
+        // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+        sortHistory.push({
+            array: [...currentArray],
+            buckets: JSON.parse(JSON.stringify(buckets)),
+            explanation: `Pass ${d + 1}: Sorting by the ${getDigitPlace(d)} digit. Starting distribution.`,
+            pass: d,
+            distributingIndex: -1,
+            collectingBucket: -1,
+        });
+
+        for (let i = 0; i < currentArray.length; i++) {
+            const num = currentArray[i];
+            const digit = getDigit(num, d);
+            buckets[digit].push(num);
+            // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+            sortHistory.push({
+                array: [...currentArray],
+                buckets: JSON.parse(JSON.stringify(buckets)),
+                explanation: `Pass ${d + 1}: Moved ${num} to bucket ${digit}.`,
+                pass: d,
+                distributingIndex: i,
+                collectingBucket: -1,
+            });
+        }
+
+        // --- Collection Phase ---
+        let collectedArray = [] as number[];
+        // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+        sortHistory.push({
+            array: [...collectedArray],
+            buckets: JSON.parse(JSON.stringify(buckets)),
+            explanation: `Pass ${d + 1}: Distribution complete. Starting collection.`,
+            pass: d,
+            distributingIndex: -1,
+            collectingBucket: -1,
+        });
+
+        for (let i = 0; i < 10; i++) {
+            for (const num of buckets[i]) {
+                collectedArray.push(num);
+                // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+                sortHistory.push({
+                    array: [...collectedArray],
+                    buckets: JSON.parse(JSON.stringify(buckets)),
+                    explanation: `Pass ${d + 1}: Collected ${num} from bucket ${i}.`,
+                    pass: d,
+                    distributingIndex: -1,
+                    collectingBucket: i,
+                });
+            }
+        }
+        currentArray = collectedArray;
+    }
+    
+    // Final sorted state
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    sortHistory.push({
+        array: [...currentArray],
+        buckets: Array.from({ length: 10 }, () => []),
+        explanation: 'Array is sorted!',
+        pass: -1,
+        distributingIndex: -1,
+        collectingBucket: -1
+    });
+}
+
+
+/**
+ * Renders the UI based on a given state object.
+ */
+function renderState(state: SortStep) {
+    if (!state) return;
+
+    explanationText.textContent = state.explanation;
+    
+    // Render array
+    visualizationArea.innerHTML = '';
+    const maxVal = Math.max(...initialArray);
+    state.array.forEach((num, index) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = `${(num / maxVal) * 100}%`;
+        
+        if (state.distributingIndex === index) {
+            bar.classList.add('highlight');
+        } else if (state.distributingIndex > -1 && state.distributingIndex >= index) {
+             bar.classList.add('faded');
+        }
+
+        bar.innerHTML = formatNumber(num, state.pass);
+        visualizationArea.appendChild(bar);
+    });
+
+    // Render buckets
+    bucketsContainer.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+        const bucketEl = document.createElement('div');
+        bucketEl.className = 'bucket';
+        bucketEl.dataset.label = `${i}`;
+        
+        state.buckets[i].forEach(num => {
+            const item = document.createElement('div');
+            item.className = 'bucket-item';
+            item.innerHTML = formatNumber(num, state.pass);
+            bucketEl.appendChild(item);
+        });
+        bucketsContainer.appendChild(bucketEl);
+    }
+}
+
+/**
+ * Updates the enabled/disabled state of navigation buttons.
+ */
+function updateButtonStates() {
+    backwardBtn.disabled = currentStateIndex <= 0;
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    forwardBtn.disabled = currentStateIndex >= sortHistory.length - 1;
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    resetBtn.disabled = sortHistory.length === 0;
+}
+
+// --- Helper Functions ---
+
+function getDigit(num: number, place: number): number {
+    return Math.floor(Math.abs(num) / Math.pow(10, place)) % 10;
+}
+
+function getDigitPlace(d: number): string {
+    if (d === 0) return "ones";
+    if (d === 1) return "tens";
+    if (d === 2) return "hundreds";
+    if (d === 3) return "thousands";
+    return `10^${d}`;
+}
+
+function formatNumber(num: number, pass: number): string {
+    if (pass < 0) return num.toString();
+    const s = num.toString();
+    const digitIndex = s.length - 1 - pass;
+    if (digitIndex < 0) return s;
+    return (
+        s.substring(0, digitIndex) +
+        `<span class="digit-highlight">${s[digitIndex]}</span>` +
+        s.substring(digitIndex + 1)
+    );
+}
+
+
+// --- Event Handlers ---
+
+function handleForward() {
+    // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+    if (currentStateIndex < sortHistory.length - 1) {
+        currentStateIndex++;
+        // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+        renderState(sortHistory[currentStateIndex]);
+        updateButtonStates();
+    }
+}
+
+function handleBackward() {
+    if (currentStateIndex > 0) {
+        currentStateIndex--;
+        // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+        renderState(sortHistory[currentStateIndex]);
+        updateButtonStates();
+    }
+}
+
+function handleReset() {
+    if(initialArray.length > 0) {
+        precalculateSortHistory();
+        currentStateIndex = 0;
+        // FIX: Renamed `history` to `sortHistory` to avoid a naming conflict.
+        renderState(sortHistory[0]);
+        updateButtonStates();
+    }
+}
+
+// --- Initialization ---
+
+function init() {
+    // Sliders
+    arraySizeSlider.addEventListener('input', () => {
+        arraySizeValue.textContent = arraySizeSlider.value;
+    });
+    maxDigitsSlider.addEventListener('input', () => {
+        maxDigitsValue.textContent = maxDigitsSlider.value;
+    });
+
+    // Buttons
+    generateBtn.addEventListener('click', generateNewArray);
+    forwardBtn.addEventListener('click', handleForward);
+    backwardBtn.addEventListener('click', handleBackward);
+    resetBtn.addEventListener('click', handleReset);
+
+    // Initial array on load
+    generateNewArray();
+}
+
+init();
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+:root {
+    --bg-color: #121212;
+    --surface-color: #1e1e1e;
+    --primary-color: #03dac6;
+    --primary-variant-color: #3700b3;
+    --secondary-color: #bb86fc;
+    --highlight-color: #f8b400;
+    --text-color: #e0e0e0;
+    --text-color-secondary: #a0a0a0;
+    --border-color: #333;
+    --font-sans: 'Source Sans 3', sans-serif;
+    --font-mono: 'Roboto Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    padding: 1rem;
+}
+
+#app {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+header {
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.complexity-info {
+    font-family: var(--font-mono);
+    color: var(--text-color-secondary);
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.controls-container {
+    background-color: var(--surface-color);
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.control-group label {
+    font-weight: 600;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 150px;
+    height: 8px;
+    background: #444;
+    border-radius: 5px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--secondary-color);
+    cursor: pointer;
+    border-radius: 50%;
+    border: 2px solid var(--surface-color);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--secondary-color);
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+button {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    background-color: #333;
+    color: var(--text-color);
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button:disabled {
+    background-color: #444;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.primary-btn {
+    background-color: var(--primary-variant-color);
+    color: white;
+}
+.primary-btn:hover:not(:disabled) {
+     background-color: #4a15d1;
+}
+
+#explanation-box {
+    background-color: var(--surface-color);
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 1.1rem;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+}
+
+#visualization-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+    min-height: 200px;
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: var(--surface-color);
+}
+
+.bar {
+    width: 30px;
+    background-color: var(--secondary-color);
+    color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+    opacity: 1;
+}
+
+.bar.highlight {
+    background-color: var(--primary-color);
+    box-shadow: 0 0 15px var(--primary-color);
+}
+
+.bar.faded {
+    opacity: 0.3;
+}
+
+.digit-highlight {
+    color: var(--highlight-color);
+    font-weight: 900;
+}
+
+#buckets-area {
+    margin-top: 1rem;
+}
+
+#buckets-area h2 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--text-color-secondary);
+}
+
+#buckets-container {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+}
+
+.bucket {
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column-reverse; /* To stack from bottom */
+    align-items: center;
+    padding: 8px 4px;
+    gap: 4px;
+}
+
+.bucket::before {
+    content: attr(data-label);
+    font-weight: bold;
+    font-family: var(--font-mono);
+    color: var(--text-color-secondary);
+    width: 100%;
+    text-align: center;
+    margin-bottom: auto; /* Pushes label to the top */
+    padding-top: 4px;
+}
+
+.bucket-item {
+    background-color: var(--primary-color);
+    color: var(--bg-color);
+    width: 100%;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: opacity 0.3s ease;
+}
+
+.stepper-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
